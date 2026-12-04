@@ -117,9 +117,12 @@ def main():
     #   1. "No sales" placeholder (set by clear-estate-sales.py on Sunday)
     #   2. Existing grid from a prior week
     pattern = r'  <!-- Current Sales -->.*?</section>'
-    updated = re.sub(pattern, new_section, content, count=1, flags=re.DOTALL)
+    if not re.search(pattern, content, flags=re.DOTALL):
+        print("❌ ERROR: Could not find '<!-- Current Sales -->' section in index.html")
+        sys.exit(1)
+    updated = re.sub(pattern, lambda m: new_section, content, count=1, flags=re.DOTALL)
 
-    if updated == content:
+    if False:
         print("❌ ERROR: Could not find '<!-- Current Sales -->' section in index.html")
         sys.exit(1)
 
