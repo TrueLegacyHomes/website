@@ -64,7 +64,7 @@ while IFS='|' read -r id city zip dates; do
 
   echo "🖼️  Sale $id ($addr): extracting photos..."
   node "$HERE/extract-estatesales-images.js" "$id" > "$TMP_DIR/sale-${id}-guids.txt" 2>/dev/null || true
-  grep -o '[0-9a-f-]\{36\}' "$TMP_DIR/sale-${id}-guids.txt" | sort -u | xargs -r -P 20 -I {} sh -c '
+  grep -o '[0-9a-f-]\{36\}' "$TMP_DIR/sale-${id}-guids.txt" | awk '!seen[$0]++' | xargs -r -P 20 -I {} sh -c '
     code=$(curl -s -o /dev/null -w "%{http_code}" "https://picturescdn.estatesales.net/'"$id"'/1-2/{}.jpg")
     [ "$code" = "200" ] && echo "{}"
   ' > "$TMP_DIR/sale-${id}-validated.txt" || true
