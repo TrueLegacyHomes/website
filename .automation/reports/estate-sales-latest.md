@@ -1,6 +1,6 @@
-# Estate sales run — Fri Dec 4, 2026 1:49 PM PST
+# Estate sales run — Fri Dec 4, 2026 1:58 PM PST
 
-GitHub run: https://github.com/TrueLegacyHomes/website/actions/runs/47432264685
+GitHub run: https://github.com/TrueLegacyHomes/website/actions/runs/47433641169
 
 ## Sales found: 2
 
@@ -17,9 +17,11 @@ Weekend dates: Dec 5-6, 2026
 Staging: https://staging.website-252.pages.dev/upcoming-sales/
 
 ## Mailchimp: draft created (not sent)
+Campaign ID: `b9c3353ad7`
+Test email sent to: brett@barabbas.com
     📧 Creating Mailchimp campaign...
-    ✅ Campaign created: 8357f54fc6
-    📧 Campaign ID: 8357f54fc6
-    🔗 Preview: https://us12.campaign-archive.com/?u=d000ea6786220cdf01bdde2cd&id=13397680
+    ✅ Campaign created: b9c3353ad7
+    📧 Campaign ID: b9c3353ad7
+    🔗 Preview: https://us12.campaign-archive.com/?u=d000ea6786220cdf01bdde2cd&id=13397681
 
 **⚠️ 1 sale(s) had no street address — check EstateSales.net before going live.**
