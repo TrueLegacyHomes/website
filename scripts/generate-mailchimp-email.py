@@ -169,7 +169,7 @@ def main():
         sys.exit(1)
     
     tmp_dir = sys.argv[1]
-    workspace = "/Users/admin/.openclaw/workspace/tlh-rebuild"
+    workspace = os.environ.get("WEBSITE_ROOT", "/Users/admin/.openclaw/workspace/tlh-rebuild") + ""
     
     # Load templates
     print("📄 Loading email templates...")

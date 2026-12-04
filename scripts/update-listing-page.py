@@ -42,7 +42,7 @@ def main():
         sys.exit(1)
 
     tmp_dir = sys.argv[1]
-    index_path = "/Users/admin/.openclaw/workspace/tlh-rebuild/upcoming-sales/index.html"
+    index_path = os.environ.get("WEBSITE_ROOT", "/Users/admin/.openclaw/workspace/tlh-rebuild") + "/upcoming-sales/index.html"
 
     # Load weekend dates
     with open(f"{tmp_dir}/weekend-dates.txt", 'r') as f:

@@ -16,8 +16,8 @@ def main():
         sys.exit(1)
     
     tmp_dir = sys.argv[1]
-    base_dir = "/Users/admin/.openclaw/workspace/tlh-rebuild/upcoming-sales"
-    template_path = "/Users/admin/.openclaw/workspace/tlh-rebuild/estate-sale-template.html"
+    base_dir = os.environ.get("WEBSITE_ROOT", "/Users/admin/.openclaw/workspace/tlh-rebuild") + "/upcoming-sales"
+    template_path = os.environ.get("WEBSITE_ROOT", "/Users/admin/.openclaw/workspace/tlh-rebuild") + "/estate-sale-template.html"
     
     # Read template
     with open(template_path, 'r') as f:
@@ -120,7 +120,7 @@ def main():
     # Write 301 redirects to _redirects before deleting so Google doesn't see bare 404s
     print(f"\n🗑️  Cleaning up old sales...")
     import shutil
-    redirects_path = "/Users/admin/.openclaw/workspace/tlh-rebuild/_redirects"
+    redirects_path = os.environ.get("WEBSITE_ROOT", "/Users/admin/.openclaw/workspace/tlh-rebuild") + "/_redirects"
     redirect_marker = "# === Auto-generated sale redirects (managed by generate-pages.py) ==="
 
     # Read existing _redirects, strip old auto-generated sale redirect block

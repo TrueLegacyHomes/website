@@ -1,0 +1,69 @@
+name: Estate Sales Weekly (staging + Mailchimp draft)
+
+# Started by the Claude cloud task (Fridays ~9:30am PT) by pushing
+# .automation/run-estate-sales to the staging branch, or manually from the Actions tab.
+# Only ever touches the STAGING branch/site. Production is a separate, manual step.
+on:
+  push:
+    branches: [staging]
+    paths: ['.automation/run-estate-sales']
+  workflow_dispatch:
+    inputs:
+      skip_email:
+        description: 'Skip the Mailchimp draft'
+        type: boolean
+        default: false
+
+concurrency:
+  group: estate-sales
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: staging
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install Playwright + jq
+        run: |
+          npm install --no-save --no-package-lock playwright@1
+          npx playwright install --with-deps chromium
+          sudo apt-get install -y jq >/dev/null
+
+      - name: Build sale pages + Mailchimp draft
+        env:
+          WEBSITE_ROOT: ${{ github.workspace }}
+          MAILCHIMP_API_KEY: ${{ secrets.MAILCHIMP_API_KEY }}
+          SKIP_EMAIL_INPUT: ${{ inputs.skip_email && '1' || '0' }}
+        run: |
+          # The trigger file can say "skip-email" for a test run without a Mailchimp draft
+          SKIP_EMAIL="$SKIP_EMAIL_INPUT"
+          grep -qi 'skip-email' .automation/run-estate-sales 2>/dev/null && SKIP_EMAIL=1
+          export SKIP_EMAIL
+          bash scripts/estatesales/run-weekly.sh
+
+      - name: Commit + push to staging
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          rm -rf node_modules
+          git add -A -- . ':!node_modules'
+          git diff --staged --quiet && echo "Nothing to commit." || \
+            git commit -m "Update estate sales for $(TZ=America/Los_Angeles date +%Y-%m-%d) (automated)"
+          git push origin staging
+
+      - name: Deploy staging to Cloudflare Pages
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+        run: npx --yes wrangler@4 pages deploy . --project-name website --branch staging --commit-dirty=true
