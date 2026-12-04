@@ -41,19 +41,28 @@ echo >> "$REPORT"
 echo "| Sale ID | Address | City | Zip | Dates | Address source | Photos |" >> "$REPORT"
 echo "|---|---|---|---|---|---|---|" >> "$REPORT"
 
-jq -r '.[] | [.id, .address, .city, .zip, .dates] | @tsv' "$TMP_DIR/sales.json" > "$TMP_DIR/sale-rows.tsv"
+# Pipe-delimited so empty fields don't shift columns
+jq -r '.[] | [.id, .city, .zip, .dates] | map(. // "" | tostring | gsub("\\|"; " ")) | join("|")' "$TMP_DIR/sales.json" > "$TMP_DIR/sale-rows.txt"
 
 TBD=0
-while IFS=$'\t' read -r id addr city zip dates; do
-  source_note="EstateSales.net"
+NOTES=""
+while IFS='|' read -r id city zip dates; do
+  # Address comes from the sale's own EstateSales.net page (the company-page card text is unreliable)
+  info=$(node "$HERE/get-sale-address.js" "$id" "$zip" 2>/dev/null || echo '{}')
+  addr=$(echo "$info" | jq -r '.address // ""')
+  source_note=$(echo "$info" | jq -r '.source // "not-found"')
   if [ -z "$addr" ] && [ -f "$FALLBACK" ]; then
     m=$(grep -v '^#' "$FALLBACK" | grep -i "$zip" | head -1 || true)
-    if [ -n "$m" ]; then addr=$(echo "$m" | sed 's/,.*$//'); source_note="addresses-input.txt"; fi
+    if [ -n "$m" ]; then addr=$(echo "$m" | sed 's/,.*$//'); source_note="addresses-input.txt (backup)"; fi
   fi
-  if [ -z "$addr" ]; then addr="Address TBD"; source_note="⚠️ NOT FOUND"; TBD=$((TBD+1)); fi
+  if [ -z "$addr" ]; then
+    addr="Address TBD"; source_note="⚠️ not released yet"; TBD=$((TBD+1))
+    snip=$(echo "$info" | jq -r '.snippet // ""')
+    [ -n "$snip" ] && NOTES="$NOTES\n- Sale $id page text near zip: \`$snip\`"
+  fi
   echo "$id|$addr|$city|$zip" >> "$TMP_DIR/addresses.txt"
 
-  echo "🖼️  Sale $id: extracting photos..."
+  echo "🖼️  Sale $id ($addr): extracting photos..."
   node "$HERE/extract-estatesales-images.js" "$id" > "$TMP_DIR/sale-${id}-guids.txt" 2>/dev/null || true
   grep -o '[0-9a-f-]\{36\}' "$TMP_DIR/sale-${id}-guids.txt" | sort -u | xargs -r -P 20 -I {} sh -c '
     code=$(curl -s -o /dev/null -w "%{http_code}" "https://picturescdn.estatesales.net/'"$id"'/1-2/{}.jpg")
@@ -61,7 +70,8 @@ while IFS=$'\t' read -r id addr city zip dates; do
   ' > "$TMP_DIR/sale-${id}-validated.txt" || true
   photos=$(wc -l < "$TMP_DIR/sale-${id}-validated.txt" | tr -d ' ')
   echo "| $id | $addr | $city | $zip | $dates | $source_note | $photos |" >> "$REPORT"
-done < "$TMP_DIR/sale-rows.tsv"
+done < "$TMP_DIR/sale-rows.txt"
+[ -n "$NOTES" ] && printf "\n### Address debug%b\n" "$NOTES" >> "$REPORT"
 
 echo "📄 Generating pages..."
 python3 "$WEBSITE_ROOT/scripts/generate-pages.py" "$TMP_DIR"
