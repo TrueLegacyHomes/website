@@ -68,6 +68,10 @@ while IFS='|' read -r id city zip dates; do
     code=$(curl -s -o /dev/null -w "%{http_code}" "https://picturescdn.estatesales.net/'"$id"'/1-2/{}.jpg")
     [ "$code" = "200" ] && echo "{}"
   ' > "$TMP_DIR/sale-${id}-validated.txt" || true
+  # Parallel checks finish in random order; put photos back in EstateSales.net's order (first = cover)
+  grep -o '[0-9a-f-]\{36\}' "$TMP_DIR/sale-${id}-guids.txt" > "$TMP_DIR/sale-${id}-order.txt" || true
+  awk 'NR==FNR{ok[$0]=1;next} ok[$0] && !seen[$0]++' "$TMP_DIR/sale-${id}-validated.txt" "$TMP_DIR/sale-${id}-order.txt" > "$TMP_DIR/sale-${id}-sorted.txt" || true
+  mv "$TMP_DIR/sale-${id}-sorted.txt" "$TMP_DIR/sale-${id}-validated.txt"
   photos=$(wc -l < "$TMP_DIR/sale-${id}-validated.txt" | tr -d ' ')
   echo "| $id | $addr | $city | $zip | $dates | $source_note | $photos |" >> "$REPORT"
 done < "$TMP_DIR/sale-rows.txt"
