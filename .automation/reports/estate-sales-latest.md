@@ -1,6 +1,6 @@
-# Estate sales run — Fri Dec 4, 2026 1:04 PM PST
+# Estate sales run — Fri Dec 4, 2026 1:06 PM PST
 
-GitHub run: https://github.com/TrueLegacyHomes/website/actions/runs/47424816333
+GitHub run: https://github.com/TrueLegacyHomes/website/actions/runs/47425104279
 
 ## Sales found: 2
 
