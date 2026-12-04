@@ -92,6 +92,20 @@ if [ "${SKIP_EMAIL:-0}" != "1" ] && [ -n "${MAILCHIMP_API_KEY:-}" ]; then
   echo "📧 Creating Mailchimp draft..."
   if python3 "$WEBSITE_ROOT/scripts/generate-mailchimp-email.py" "$TMP_DIR" > "$TMP_DIR/mailchimp.log" 2>&1; then
     echo "## Mailchimp: draft created (not sent)" >> "$REPORT"
+    CID=$(grep -o 'Campaign ID: [0-9a-f]*' "$TMP_DIR/mailchimp.log" | head -1 | awk '{print $3}')
+    if [ -n "$CID" ]; then
+      mkdir -p "$WEBSITE_ROOT/.automation/state"
+      jq -n --arg cid "$CID" --arg created "$(date -u +%FT%TZ)" \
+        '{campaign_id:$cid, created_at:$created, sent_at:null, resend_id:null, resent_at:null}' \
+        > "$WEBSITE_ROOT/.automation/state/mailchimp.json"
+      echo "Campaign ID: \`$CID\`" >> "$REPORT"
+      TEST_TO="${TEST_EMAILS:-brett@barabbas.com}"
+      if python3 "$HERE/mailchimp.py" test "$CID" "$TEST_TO" > "$TMP_DIR/mailchimp-test.log" 2>&1; then
+        echo "Test email sent to: $TEST_TO" >> "$REPORT"
+      else
+        echo "⚠️ Test email to $TEST_TO FAILED: $(head -1 "$TMP_DIR/mailchimp-test.log")" >> "$REPORT"
+      fi
+    fi
   else
     echo "## Mailchimp: ❌ draft FAILED — see run log" >> "$REPORT"
   fi

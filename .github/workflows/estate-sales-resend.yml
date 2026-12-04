@@ -1,0 +1,51 @@
+name: Resend estate sales email to non-openers
+
+# Started by the Claude cloud task Saturdays 2:30pm PT (pushes .automation/resend-non-openers
+# to staging), or manually from the Actions tab. Only resends a campaign that was actually sent,
+# and only once.
+on:
+  push:
+    branches: [staging]
+    paths: ['.automation/resend-non-openers']
+  workflow_dispatch:
+
+concurrency:
+  group: estate-sales
+  cancel-in-progress: false
+
+jobs:
+  resend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: staging
+
+      - name: Resend to non-openers
+        env:
+          MAILCHIMP_API_KEY: ${{ secrets.MAILCHIMP_API_KEY }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          STATE=.automation/state/mailchimp.json
+          REPORT=.automation/reports/estate-sales-latest.md
+          SUBJECT="Great Finds Still Await!"
+          if [ ! -f "$STATE" ]; then echo "## Resend: skipped — no campaign on record" >> $REPORT
+          elif [ "$(jq -r .sent_at $STATE)" = "null" ]; then echo "## Resend: skipped — this week's email was never sent (no 'go')" >> $REPORT
+          elif [ "$(jq -r .resend_id $STATE)" != "null" ]; then echo "## Resend: skipped — already resent" >> $REPORT
+          else
+            CID=$(jq -r .campaign_id $STATE)
+            if python3 scripts/estatesales/mailchimp.py resend-non-openers "$CID" "$SUBJECT" | tee /tmp/r.log; then
+              RID=$(tail -1 /tmp/r.log | jq -r .resend_id)
+              jq --arg r "$RID" --arg t "$(date -u +%FT%TZ)" '.resend_id=$r | .resent_at=$t' $STATE > /tmp/s && mv /tmp/s $STATE
+              echo "## Resend: sent to non-openers ($RID) — \"$SUBJECT\" ($(TZ=America/Los_Angeles date '+%a %-I:%M %p'))" >> $REPORT
+            else
+              echo "## Resend: ⚠️ FAILED: $(grep '❌' /tmp/r.log | head -1)" >> $REPORT
+            fi
+          fi
+          git add -A .automation
+          git diff --staged --quiet || git commit -m "Record non-opener resend (automated)"
+          git push origin staging
