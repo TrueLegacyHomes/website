@@ -20,3 +20,4 @@ Test email sent to: brett@barabbas.com
     📧 Campaign ID: a258392f0b
     🔗 Preview: https://us12.campaign-archive.com/?u=d000ea6786220cdf01bdde2cd&id=13397778
 ## Go-live: site published + email a258392f0b sent (Fri 9:36 AM)
+## Resend: sent to non-openers (01fd036433) — "Great Finds Still Await!" (Sat 2:37 PM)
