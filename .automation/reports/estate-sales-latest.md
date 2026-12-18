@@ -26,3 +26,4 @@ Test email sent to: brett@barabbas.com
     🔗 Preview: https://us12.campaign-archive.com/?u=d000ea6786220cdf01bdde2cd&id=13397905
 
 **⚠️ 1 sale(s) had no street address — check EstateSales.net before going live.**
+## Go-live: site published + email 54e7ee7655 sent (Fri 9:49 AM)
