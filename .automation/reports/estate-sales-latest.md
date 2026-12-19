@@ -27,3 +27,4 @@ Test email sent to: brett@barabbas.com
 
 **⚠️ 1 sale(s) had no street address — check EstateSales.net before going live.**
 ## Go-live: site published + email 54e7ee7655 sent (Fri 9:49 AM)
+## Resend: sent to non-openers (2280537ce5) — "Great Finds Still Await!" (Sat 2:32 PM)
