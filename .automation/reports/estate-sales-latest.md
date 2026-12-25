@@ -19,3 +19,4 @@ Test email sent to: brett@barabbas.com
     ✅ Campaign created: a8d506a12c
     📧 Campaign ID: a8d506a12c
     🔗 Preview: https://us12.campaign-archive.com/?u=d000ea6786220cdf01bdde2cd&id=13397965
+## Go-live: site published + email a8d506a12c sent (Fri 9:44 AM)
