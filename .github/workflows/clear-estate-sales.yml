@@ -16,6 +16,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           ref: main
+          fetch-depth: 0
 
       - name: Run clear script
         run: python3 scripts/clear-estate-sales.py
@@ -28,4 +29,9 @@ jobs:
           git diff --staged --quiet && echo "Nothing to commit." || \
             git commit -m "Auto: clear estate sales (Sunday 2pm PST)"
           git push origin main
-          git push origin main:staging
+          # Bring the cleared page into staging by merging, not overwriting,
+          # so it works even when staging has newer commits (e.g. Saturday's resend record).
+          git fetch origin staging
+          git checkout -B staging origin/staging
+          git merge --no-edit -X theirs main -m "Merge main into staging after Sunday clear (automated)"
+          git push origin staging
